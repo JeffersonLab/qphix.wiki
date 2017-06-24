@@ -48,12 +48,7 @@ inline void dslash_plus_vec(
     const unsigned int accumulate[8],
     const FT coeff_s,
     const FT coeff_t_f,
-    const FT coeff_t_b) {
-    // BASE CASE TEMPLATE. Do nothing for now. Define this in
-    // dslash_generated_c.h later
-    fprintf(stderr, "Generic veclen and soalen not supported yet.\n");
-    abort();
-}
+    const FT coeff_t_b);
 ```
 
 Then also for each `FPTYPE`, `VEC`, `SOA` and `COMPRESS12`, there needs to be a
@@ -88,7 +83,7 @@ inline void dslash_plus_vec<FPTYPE, VEC, SOA, COMPRESS12>(
     const FPTYPE coeff_s,
     const FPTYPE coeff_t_f,
     const FPTYPE coeff_t_b) {
-#include INCLUDE_FILE_VAR(qphix/avx512/generated/dslash_plus_body_, FPTYPE, VEC, SOA, COMPRESS_SUFFIX)
+    #include INCLUDE_FILE_VAR(qphix/avx512/generated/dslash_plus_body_, FPTYPE, VEC, SOA, COMPRESS_SUFFIX)
 }
 ```
 
@@ -121,7 +116,7 @@ QPhiX code, like this (excerpt):
 ```
 
 These files are usually hundreds of lines long and contain only few little
-information, namely the veclengths and soalength sensible for the ISA at hand.
+information, namely the veclen` and `soalen` sensible for the ISA at hand.
 There has to be such a file for every kernel family and every architecture,
 only with minimal changes and a lot of duplication.
 
@@ -136,15 +131,31 @@ before to generate the code. The most important feature are loops. Also it
 allows injection of additional variables from a Python script. All blocks with
 `{{ ... }}` and `{% ... %}` will be interpreted by the Jinja template library.
 
+The following graph illustrates the code generation procedure:
+
+- The code (black) generator program generates the naked kernels (blue) which
+  are just plain listings of instructions.
+
+- A Python script uses the Jinja templates (red) to create various files. It
+  will create the specialization headers (gray, middle) that only contain the
+  template function declarations. Then it generates the source files (green)
+  that contain the template function specialization definitions. For each there
+  also is an explicit template instantiation.
+
+- A `CMakeLists.txt` is generated (green) which will compile the kernel code
+  into a static library (`libqphix_codegen.a`).
+
+The user needs to include the file `qphix_codegen/DSLASH_generated.h` and link
+against the library `libqphix_codegen.a`.
+
 [![](jinja-dependencies.png)](jinja-dependencies.png)
 
 ## Function declarations and definitions
 
 The large chunks of C++ code that contain the function declarations are now
 template files. For the basic Wilson Dslash, this file is
-`jinja/dslash_general.h.j2`. The `.j2` file extension shows that it is a
-Jinja 2 template, although that particular file does not contain any template
-code currently. The file `jinja/dslash_specialization.h.j2` contains the bodies
+`jinja/dslash_decl.h.j2`. The `.j2` file extension shows that it is a
+Jinja 2 template. The file `jinja/dslash_spec.h.j2` contains the bodies
 with the include command for the kernel body. Instead of using the C++
 preprocessor `INCLUDE_FILE_VAR` macro, it uses the Jinja macro
 `include_generated_kernel` like so:
@@ -178,11 +189,11 @@ having seven (or more) copies, there is only now now.
 
 ## Specialization file
 
-The main advantage is the generation of the explicit instantiations of the
-template parameters. These files are the same for each ISA, except that the
-name of the kernel family is exchanged. Adding a kernel family had previously
-meant to duplicate two files for each ISA and make some trivial changes. Now
-there is the following code that emits the needed C++ code:
+The main advantage is the generation of the specializations of the template
+parameters. These files are the same for each ISA, except that the name of the
+kernel family is exchanged. Adding a kernel family had previously meant to
+duplicate two files for each ISA and make some trivial changes. Now there is
+the following code that emits the needed C++ code:
 
 ```jinja
 {% for FPTYPE, VEC, soalens in defines %}
@@ -213,11 +224,6 @@ with Jinja code. However, this would make locating source lines a bit harder.
 Also the generated files would be in the order of 20 MB, which is a burden on
 the version control system and on text editors. Compilation time seems to be
 largely independent of that and needs around 8 minutes on JURECA either way.
-
-### Automake file
-
-Each architecture has its `Makefile.am` which specifies which files are needed
-in the compilation. Such a file is generated for each ISA.
 
 ### ISA include file
 
@@ -286,20 +292,8 @@ type, so it does not contain that in the name.
 The trailing “s” is unfortunate to read, but this is the `%(...)s` Python
 syntax used in Jinja to replace patterns in a string.
 
-The two files `KERNEL_general.h.j2` and `KERNEL_specialization.h.j2` need to be
+The two files `KERNEL_decl.h.j2` and `KERNEL_spec.h.j2` need to be
 written. The changes there depend on the new implementation.
-
-## Copying files to QPhiX
-
-After the new code has been generated, it needs to be copied to the QPhiX
-repository and be checked in there. The following bunches of files need to be
-transferred, where `ISA` stands for some ISA:
-
-| Destination in `qphix-codegen` | Target in `qphix` |
-| --- | --- |
-| `ISA/*` | `include/qphix/ISA/generated/` |
-| `jinja/*_generated.h` | `include/qphix/` |
-| `jinja/ISA/*` | `include/qphix/ISA/` |
 
 ## Closing remark
 
