@@ -34,4 +34,4 @@ For the `devel` branch, the requirements are less strict:
 
 - All unit tests of QPhiX *must* succeed on Travis CI.
 
-<! vim: set spell tw=79 :-->
+<!-- vim: set spell tw=79 :-->
