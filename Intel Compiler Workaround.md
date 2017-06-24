@@ -126,7 +126,9 @@ sometimes take the role of an input or an output argument. This means that
 
 With GCC that is no problem, it happily converts `T **` to `T const *const *`.
 Intel C++ 17 does not do that, and this is where some workaround is needed
-until that conversion (allowed by the standard) is implemented.
+until that conversion (allowed by the standard) is implemented. Intel has been
+notified of this bug by Martin on 2017-03-28, although no substantial feedback
+has been received so far.
 
 # Template Workaround
 
