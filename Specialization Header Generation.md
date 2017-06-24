@@ -57,7 +57,7 @@ inline void dslash_plus_vec(
 ```
 
 Then also for each `FPTYPE`, `VEC`, `SOA` and `COMPRESS12`, there needs to be a
-template specialization what includes the appropriate kernel
+template specialization that includes the appropriate kernel
 
 ```cpp
 template <>
