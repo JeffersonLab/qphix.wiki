@@ -1,5 +1,3 @@
-# Common Template Parameters
-
 The following template parameters are used throughout the whole codebase.
 
 | Parameter | Other Names | Description |
