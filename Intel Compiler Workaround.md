@@ -83,8 +83,8 @@ T const **b = a;
 ```
 
 Create a pointer to `T const`. The values that `c` points to are really
-`const`. The values that `b` point to are mutable, we just have “forgotten”
-that for a moment.
+`const`. The values that `b` point to are mutable, we just have restricted
+that for a moment, which cannot be a bad thing, right?
 
 ```cpp
 T const *c;
