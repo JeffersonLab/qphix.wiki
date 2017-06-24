@@ -12,7 +12,7 @@ In QPhiX, there are BLAS routines that take one or more spinors and work with
 them (e.g. scalar product or AXPY). The parameters that are read-only are taken
 as “pointer to `const`”, like this:
 
-```{.cpp}
+```cpp
 typedef float Spinor[3][4][2][8];
 
 void blas_routine(Spinor *out, const Spinor *in) {
@@ -23,7 +23,7 @@ void blas_routine(Spinor *out, const Spinor *in) {
 This has worked just fine, also with the Intel C++ 17 compiler. One full real
 example is the `copySpinor` function:
 
-```{.cpp}
+```cpp
 template <typename FT, int V, int S, bool compress>
 void copySpinor(
     typename Geometry<FT, V, S, compress>::FourSpinorBlock *res,
@@ -43,7 +43,7 @@ In the course of generalizing this code to multiple flavors, the existing
 functionality was reused. Each function was *overloaded* to take an array of
 spinor pointers, like this:
 
-```{.cpp}
+```cpp
 template <typename FT, int V, int S, bool compress, int num_flav>
 void copySpinor(
     typename Geometry<FT, V, S, compress>::FourSpinorBlock *res[num_flav],
@@ -71,14 +71,14 @@ cannot be converted to `T const **`. The reason is the following:
 
 Create some array of pointers.
 
-```{.cpp}
+```cpp
 T **a;
 ```
 
 Make the implicit conversion from `T **` to `T const **`. This does not
 compile, but let's press on.
 
-```{.cpp}
+```cpp
 T const **b = a;
 ```
 
@@ -86,14 +86,14 @@ Create a pointer to `T const`. The values that `c` points to are really
 `const`. The values that `b` point to are mutable, we just have “forgotten”
 that for a moment.
 
-```{.cpp}
+```cpp
 T const *c;
 ```
 
 Let the first pointer in `b` point to `c`. This is allowed, since `*b` is of
 type `T const *`, just like `c`.
 
-```{.cpp}
+```cpp
 b[0] = c;
 ```
 
@@ -101,7 +101,7 @@ Now try to change something that `a` points to. It should work, there is no
 `const` anywhere in `a`. But since we let did `a[0] = c` using the proxy
 `b`, `a[0][0]` points to a `T const`!.
 
-```{.cpp}
+```cpp
 T some_other_t;
 a[0][0] = some_other_t;
 ```
@@ -112,7 +112,7 @@ This is the reason why the above conversion is forbidden.
 
 The solution to the whole problem is introducing another `const`:
 
-```{.cpp}
+```cpp
 T const *const *b = a;
 ```
 
@@ -150,7 +150,7 @@ For the `copySpinor` function, it would like the following: `Spinor1` is now a
 template argument that is expected be `Spinor` or `Spinor const`. This way
 every possible way will be covered:
 
-```{.cpp}
+```cpp
 template <typename FT,
           int V,
           int S,
@@ -178,7 +178,7 @@ the second argument.
 In order to make the error messages more useful to the user, I first used a
 static assertion to ensure that those types are the same:
 
-```{.cpp}
+```cpp
 static_assert(std::is_same<const Spinor, const S>::value,
               "Template parameter must be `const Spinor` or `Spinor`.");
 ```
@@ -208,7 +208,7 @@ required.
 
 This is the final version of the is BLAS routine:
 
-```{.cpp}
+```cpp
 template <typename FT,
           int V,
           int S,
@@ -241,7 +241,7 @@ to work around the limitation.
 
 It looks as follows in the abstract solver interface:
 
-```{.cpp}
+```cpp
     virtual void
     operator()(Spinor *x[num_flav],
                const Spinor *const rhs[num_flav],
