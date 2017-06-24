@@ -1,43 +1,93 @@
 // Copyright © 2017 Martin Ueding <dev@martin-ueding.de>
 
-
 digraph {
+    overlap = false
+    splines = true
+    ranksep = 1.0
+    //rankdir = LR
+    node [shape=box style=filled fillcolor="#000000" fontcolor="#FFFFFF"]
+
+    "codegen"
+
     {
-        "jinja/kernel_generated.h.j2" [shape=box]
-    }
-    ->
-    {
-        "include/qphix/DSLASH_generated.h" [shape=box fillcolor="#EEEEEE" style=filled]
+    rank=same
+    node [fillcolor="#0055ff"]
+
+    "generated/ISA/generated/DSLASH_KERNEL_FT_FT_V_S_C_T"
+    "generated/ISA/generated/DSLASH_KERNEL_FT_FT_V_S_C_TTTT"
     }
 
     {
-        "jinja/Makefile.am.j2" [shape=box]
+    rank=same
+    node [fillcolor="#982020"]
+
+    "jinja/CMakeLists.txt.j2"
+    "jinja/complete_specialization.h.j2"
+    "jinja/DSLASH_decl.h.j2"
+    "jinja/DSLASH_spec.h.j2"
+    "jinja/DSLASH_tbc_spec.h.j2"
+    "jinja/kernel_generated.h.j2"
+
     }
-    ->
+
     {
-        "include/qphix/ISA/Makefile.am" [shape=box fillcolor="#EEEEEE" style=filled]
-    }
+    rank=same
+    node [fillcolor="#00aa7f"]
 
-    {"generated/ISA/DSLASH_KERNEL_FPTYPE_FPTYPE_VECLEN_SOALEN_COMPRESS" [shape=box]}
-        -> "jinja/DSLASH_specialization.h.j2" [style="dotted"]
+    "generated/ISA/src/DSLASH_KERNEL_spec_FT_V_S_C_TTTT.cpp"
+    "generated/ISA/src/DSLASH_KERNEL_spec_FT_V_S_C.cpp"
+    "generated/ISA/CMakeLists.txt"
+    }
 
     {
-        "jinja/DSLASH_general.h.j2" [shape=box]
-        "jinja/DSLASH_specialization.h.j2" [shape=box]
-    }
-    ->
-    {
-        "jinja/complete_specialization.h.j2" [shape=box]
-    }
-    ->
-    {
-        "include/qphix/ISA/DSLASH_ISA_complete_specialization.h" [shape=box fillcolor="#EEEEEE" style=filled]
+    node [fillcolor="#555555"]
+
+    "include/qphix_codegen/DSLASH_generated.h"
+    "include/qphix_codegen/ISA/DSLASH_ISA_spec.h"
+    "lib/libqphix_codegen.a"
     }
 
+    {"jinja/kernel_generated.h.j2"}
+    -> {"include/qphix_codegen/DSLASH_generated.h"}
+
+    "jinja/CMakeLists.txt.j2"
+    -> "generated/ISA/CMakeLists.txt"
+
+    "generated/ISA/generated/DSLASH_KERNEL_FT_FT_V_S_C_TTTT"
+    -> "jinja/DSLASH_spec.h.j2" [style="dotted"]
+
+    "generated/ISA/generated/DSLASH_KERNEL_FT_FT_V_S_C_T"
+    -> "jinja/DSLASH_tbc_spec.h.j2" [style="dotted"]
+
+    "codegen"
+    -> {
+    "generated/ISA/generated/DSLASH_KERNEL_FT_FT_V_S_C_T"
+    "generated/ISA/generated/DSLASH_KERNEL_FT_FT_V_S_C_TTTT"
+    }
+
+    "jinja/DSLASH_decl.h.j2"
+    -> "jinja/complete_specialization.h.j2"
+    -> "include/qphix_codegen/ISA/DSLASH_ISA_spec.h"
+
+    "jinja/DSLASH_spec.h.j2"
+    -> "generated/ISA/src/DSLASH_KERNEL_spec_FT_V_S_C.cpp"
+
+    "jinja/DSLASH_tbc_spec.h.j2"
+    -> "generated/ISA/src/DSLASH_KERNEL_spec_FT_V_S_C_TTTT.cpp"
+
+    "include/qphix_codegen/ISA/DSLASH_ISA_spec.h"
+    -> "include/qphix_codegen/DSLASH_generated.h" [style="dotted", constraint=false]
+
+    "include/qphix_codegen/ISA/DSLASH_ISA_spec.h"
+    -> {"generated/ISA/src/DSLASH_KERNEL_spec_FT_V_S_C.cpp"
+        "generated/ISA/src/DSLASH_KERNEL_spec_FT_V_S_C_TTTT.cpp"} [style="dotted"]
+
+    {"generated/ISA/src/DSLASH_KERNEL_spec_FT_V_S_C.cpp"
+        "generated/ISA/src/DSLASH_KERNEL_spec_FT_V_S_C_TTTT.cpp"
+        "generated/ISA/CMakeLists.txt"}
+    -> "lib/libqphix_codegen.a"
 
 
-        "include/qphix/ISA/DSLASH_ISA_complete_specialization.h"
-->
-        "include/qphix/DSLASH_generated.h"
- [style="dotted", constraint=false]
 }
+
+// vim: ai
