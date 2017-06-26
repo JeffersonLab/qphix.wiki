@@ -201,7 +201,7 @@ Otherwise the `struct` does not have this member. For the return value (which
 shall be `void`), I use the `enable_if` together with the `is_same`. If the
 user puts in the wrong type for `Spinor1`, the `is_same<>::value` will evaluate
 to `false`. Then the `enable_if<false, void>` will *not* have the `typedef void
-type` member, therefore `is_same<false, void>::type` will be a *substitution
+type` member, therefore `enable_if<false, void>::type` will be a *substitution
 falue*. But that is not an error, it is just that this overload is taken out
 from the overload resolution. Therefore this function does not “exist” any
 more. The user will get the error that the function is not viable because it
